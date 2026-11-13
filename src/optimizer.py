@@ -1,10 +1,10 @@
-from algo.algorithm import SwarmAlgorithm
+from algo.algorithm import PopulationAlgorithm
 from metrics import Metrics
 from problem import Problem
 
 class Optimizer:
     def __init__(self,
-                 algorithm: SwarmAlgorithm,
+                 algorithm: PopulationAlgorithm,
                  problem: Problem,
                  metrics: Metrics,
                  options: dict):

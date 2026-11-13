@@ -55,21 +55,18 @@ class Problem:
         if previous_best is None:
             return best_candidate, True
 
-        bc, pb = np.atleast_2d(best_candidate), np.atleast_2d(previous_best)
+        f_bc = self.evaluate(np.atleast_2d(best_candidate))[0]
+        f_pb = self.evaluate(np.atleast_2d(previous_best))[0]
 
         if self.type == 'min':
-            if self.evaluate(pb) - self.evaluate(bc) >= improvement_threshold:
-                return bc, True
-            else:
-                return pb, False
+            gain = f_pb - f_bc
+        elif self.type == 'max':
+            gain = f_bc - f_pb
+        else:
+            raise ValueError(f'Invalid type: {self.type}')
 
-        if self.type == 'max':
-            if self.evaluate(bc) - self.evaluate(pb) >= improvement_threshold:
-                return bc, True
-            else:
-                return pb, False
-
-        raise ValueError(f'Invalid type: {self.type}')
+        best = best_candidate if gain > 0 else previous_best
+        return best, gain >= improvement_threshold
 
 
 class Ackley(Problem):
