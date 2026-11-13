@@ -47,7 +47,7 @@ class Problem:
     def bound_population(self, population):
         return np.clip(population, self.lb, self.ub)
 
-    def find_deviations(self, population, best_candidate):
+    def find_deviation(self, population, best_candidate):
         return population - best_candidate
 
     def compare_best(self, best_candidate, previous_best=None, improvement_threshold=0.0) -> tuple[np.ndarray, bool]:
@@ -76,5 +76,6 @@ class Ackley(Problem):
 
         if "dimensions" not in options:
             raise ValueError("Ackley requires 'dims' to be defined")
+
         true_best = {'true_best': np.zeros((1, options.get('dimensions')))}
         super().__init__(rng, objective, options | true_best)
