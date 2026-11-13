@@ -22,9 +22,18 @@ class Problem:
     def generate_initial_population(self, size):
         return self.rng.uniform(self.lb, self.ub, size=(size, self.dims))
 
-    def get_global_best(self, population):
-        best_idx = np.argmin(population) if self.type == 'min' else np.argmax(population)
+    def get_global_best(self, population, evaluations):
+        best_idx = np.argmin(evaluations) if self.type == 'min' else np.argmax(evaluations)
         return population[best_idx]
+
+    def get_personal_bests(self, population, personal_bests):
+        f_pop = self.evaluate(population)
+        f_pb = self.evaluate(personal_bests)
+
+        if self.type == 'max':
+            f_pop, f_pb = -f_pb, -f_pop
+
+        return np.where(f_pop[:, np.newaxis] < f_pb[:, np.newaxis], population, personal_bests)
 
     def evaluate(self, population):
         if population.ndim != 2:
@@ -41,8 +50,26 @@ class Problem:
     def find_deviations(self, population, best_candidate):
         return population - best_candidate
 
-    def compare_best(self, best_candidate):
-        return self.true_best - best_candidate
+    def compare_best(self, best_candidate, previous_best=None, improvement_threshold=0.0) -> tuple[np.ndarray, bool]:
+        """Return the new best global solution and a boolean indicating if enough improvement was made."""
+        if previous_best is None:
+            return best_candidate, True
+
+        bc, pb = np.atleast_2d(best_candidate), np.atleast_2d(previous_best)
+
+        if self.type == 'min':
+            if self.evaluate(pb) - self.evaluate(bc) >= improvement_threshold:
+                return bc, True
+            else:
+                return pb, False
+
+        if self.type == 'max':
+            if self.evaluate(bc) - self.evaluate(pb) >= improvement_threshold:
+                return bc, True
+            else:
+                return pb, False
+
+        raise ValueError(f'Invalid type: {self.type}')
 
 
 class Ackley(Problem):
@@ -50,7 +77,7 @@ class Ackley(Problem):
         def objective(x: np.ndarray):
             return -20 * np.exp(-0.2 * np.sqrt(0.5 * (x ** 2).sum(axis=1))) - np.exp(0.5 * (np.cos(2 * np.pi * x)).sum(axis=1)) + np.e + 20
 
-        if "dims" not in options:
+        if "dimensions" not in options:
             raise ValueError("Ackley requires 'dims' to be defined")
         true_best = {'true_best': np.zeros((1, options.get('dimensions')))}
         super().__init__(rng, objective, options | true_best)
