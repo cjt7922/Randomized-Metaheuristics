@@ -3,13 +3,19 @@ from typing import Callable
 import numpy as np
 from numpy.random import Generator
 
+from display import format_block, format_repr, format_value
 
 class Problem:
+    display_name: str | None = None
+
     def __init__(self,
                  rng: Generator,
-                 objective: Callable[[np.ndarray], np.ndarray],
-                 options: dict):
+                 options: dict,
+                 objective: Callable[[np.ndarray], np.ndarray] | None = None):
         self.rng = rng
+
+        if objective is None:
+            raise ValueError("Objective function must be provided")
         self.objective = objective
 
         self.lb = options.get('lower_bound', -25)
@@ -18,6 +24,34 @@ class Problem:
         self.type = options.get('type', 'min')
 
         self.true_best = options.get('true_best', None)
+
+    @property
+    def params(self) -> dict:
+        """The problem's configuration, keyed by its config name."""
+        return {
+            'dimensions': self.dims,
+            'lower_bound': self.lb,
+            'upper_bound': self.ub,
+            'type': self.type,
+        }
+
+    def describe(self) -> dict:
+        """Labelled fields shown by `str()`."""
+        fields = {
+            'Dimensions': self.dims,
+            'Bounds': f"[{format_value(self.lb)}, {format_value(self.ub)}]",
+            'Objective': 'minimize' if self.type == 'min' else 'maximize',
+        }
+        if self.true_best is not None:
+            fields['Optimum x*'] = self.true_best
+            fields['f(x*)'] = self.evaluate(np.atleast_2d(self.true_best))[0]
+        return fields
+
+    def __repr__(self) -> str:
+        return format_repr(type(self).__name__, self.params)
+
+    def __str__(self) -> str:
+        return format_block(type(self).__name__, self.describe(), self.display_name)
 
     def generate_initial_population(self, size):
         return self.rng.uniform(self.lb, self.ub, size=(size, self.dims))
@@ -67,15 +101,3 @@ class Problem:
 
         best = best_candidate if gain > 0 else previous_best
         return best, gain >= improvement_threshold
-
-
-class Ackley(Problem):
-    def __init__(self, rng: Generator, options: dict):
-        def objective(x: np.ndarray):
-            return -20 * np.exp(-0.2 * np.sqrt(0.5 * (x ** 2).sum(axis=1))) - np.exp(0.5 * (np.cos(2 * np.pi * x)).sum(axis=1)) + np.e + 20
-
-        if "dimensions" not in options:
-            raise ValueError("Ackley requires 'dims' to be defined")
-
-        true_best = {'true_best': np.zeros((1, options.get('dimensions')))}
-        super().__init__(rng, objective, options | true_best)

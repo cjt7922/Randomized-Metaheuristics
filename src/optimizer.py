@@ -1,6 +1,7 @@
 from algo.algorithm import PopulationAlgorithm
+from display import format_block, format_repr, format_value
 from metrics import Metrics
-from problem import Problem
+from problem.problem import Problem
 
 class Optimizer:
     def __init__(self,
@@ -25,7 +26,7 @@ class Optimizer:
         self.current_failed_improvements = 0
         
         # Define an upper bound for generations/iterations
-        self.max_iterations = options.get('max_iterations', 100)
+        self.max_generations = options.get('max_generations', 100)
         
         # Define the interval at which runtime metrics are recorded
         self.log_interval = options.get('log_interval', 10)
@@ -38,7 +39,6 @@ class Optimizer:
         self.generation = 1
         # The current positions of each agent
         self.population = None
-
 
 
     def optimize(self, initial_population=None):
@@ -63,10 +63,16 @@ class Optimizer:
             if self.generation == 1:
                 self.global_best = self.problem.get_global_best(self.population, population_evaluations)
 
-            # Update the population (bounded within problem) via the algorithm's update function
-            # TODO: The parameters of "update" might change to a more standardized version
+            # Update the population (bounded problem boundaries) via the algorithm's update function
             self.population = self.problem.bound_population(
-                self.algorithm.update(self.global_best, self.personal_bests, self.population, population_evaluations)
+                self.algorithm.update(
+                    self.global_best,
+                    self.personal_bests,
+                    self.population,
+                    population_evaluations,
+                    self.generation,
+                    self.max_generations
+                )
             )
 
             # Update the local best solutions for each individual agent
@@ -75,7 +81,7 @@ class Optimizer:
             # Locate the best solution among the current best solutions
             candidate_best = self.problem.get_global_best(self.personal_bests, self.problem.evaluate(self.personal_bests))
 
-            # Compare the new best solution to the current global best, and determine if sufficient improvement was made
+            # Compare the new best solution to the current global best and determine if sufficient improvement was made
             self.global_best, improvement = self.problem.compare_best(candidate_best, self.global_best,
                                                           self.improvement_threshold)
 
@@ -93,7 +99,48 @@ class Optimizer:
         # Return the final global best solution when the loop ends
         return self.global_best
 
-
     def should_stop(self):
         # Stop when max iterations or max failed improvements are reached
-        return self.max_iterations == self.generation or self.current_failed_improvements == self.max_failed_improvements
+        return self.max_generations == self.generation or self.current_failed_improvements == self.max_failed_improvements
+
+
+    # Display stuff
+    @property
+    def params(self) -> dict:
+        """The optimizer's tunable parameters, keyed by their config name."""
+        return {
+            'population_size': self.population_size,
+            'improvement_threshold': self.improvement_threshold,
+            'max_failed_improvements': self.max_failed_improvements,
+            'max_generations': self.max_generations,
+            'log_interval': self.log_interval
+        }
+
+    def describe(self) -> dict:
+        """Labelled fields shown by `str()`."""
+        fields = {
+            'Population Size': self.population_size,
+            'Improvement Threshold': format_value(self.improvement_threshold),
+            'Max Failed Improvements': self.max_failed_improvements,
+            'Max Generations': self.max_generations,
+            'Log Interval': self.log_interval
+        }
+        return fields
+
+    def __repr__(self) -> str:
+        # Algorithm and problem are objects, not strings, so they go in unquoted
+        return format_repr(type(self).__name__, {
+            'algorithm': self.algorithm,
+            'problem': self.problem,
+            **self.params,
+        })
+
+    def __str__(self) -> str:
+        """Full run configuration: optimizer settings, then the algorithm and problem."""
+        rule = "=" * 50
+        sections = [
+            format_block(type(self).__name__, self.describe()),
+            str(self.algorithm),
+            str(self.problem),
+        ]
+        return "\n".join([rule, "\n\n".join(sections), rule])

@@ -3,4 +3,4 @@ class Metrics:
         self.snapshot_interval = snapshot_interval
 
     def snapshot(self):
-        print("Snapshot")
+        pass

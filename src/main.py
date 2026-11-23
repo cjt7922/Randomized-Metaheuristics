@@ -1,34 +1,23 @@
+import argparse
+import pathlib
+
 from optimizer import Optimizer
-from algo.pso import PSO
-from problem import Ackley
-from metrics import Metrics
-from numpy.random import default_rng
+from config.config import init_from_config
 
-SEED = 1738
 
-rng = default_rng(SEED)
+def main():
+    print("CWD: ", pathlib.Path.cwd(), "\n")
 
-algo_params = {
-    'alpha': 1.5,
-    'beta': 1.5,
-    'inertia': 0.7,
-    'vmax': 5
-}
-algorithm = PSO(rng, algo_params)
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--path", type=str, default="config.json", help="Path to the config file")
+    args = parser.parse_args()
 
-prob_params = {
-    'dimensions': 2,
-    'type': 'min'
-}
-problem = Ackley(rng, prob_params)
+    optimizer: Optimizer = init_from_config(args.path)
+    print(optimizer, '\n')
 
-metrics = Metrics(5)
+    g_best = optimizer.optimize()
+    print(f"Best global solution found:\n {g_best}")
 
-options = {
-    "population_size": 50,
-    "max_iterations": 1000,
-    "improvement_threshold": 0.00005,
-}
-optimizer = Optimizer(algorithm, problem, metrics, options)
-gbest = optimizer.optimize()
-print(gbest)
+
+if __name__ == "__main__":
+    main()
