@@ -3,7 +3,7 @@ from typing import Callable
 import numpy as np
 from numpy.random import Generator
 
-from display import format_block, format_repr, format_value
+from util.display import format_block, format_repr, format_value
 
 class Problem:
     display_name: str | None = None

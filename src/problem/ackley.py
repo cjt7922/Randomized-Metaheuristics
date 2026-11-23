@@ -2,10 +2,7 @@ from problem.problem import Problem
 from numpy.random import Generator
 import numpy as np
 
-from mh_registry import register_problem
 
-
-@register_problem("ackley")
 class Ackley(Problem):
     display_name = "Ackley Function"
 

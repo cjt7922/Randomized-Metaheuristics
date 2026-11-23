@@ -1,11 +1,10 @@
 import json
 
-from metrics import Metrics
+from util.metrics import Metrics
 
 # Importing the packages runs their __init__, which imports each module and fills the registries
-import algo  # noqa: F401
-import problem  # noqa: F401
-from mh_registry import ALGORITHMS, PROBLEMS
+import algo as a
+import problem as p
 
 from optimizer import Optimizer
 from numpy.random import default_rng, Generator
@@ -37,7 +36,7 @@ def create_algo(cfg: dict, rng: Generator):
     algo_type = algo['type']
     algo_params = algo.get('params', {})
 
-    algo_class = ALGORITHMS[algo_type]
+    algo_class = a.ALGORITHMS[algo_type]
     return algo_class(rng, algo_params)
 
 
@@ -52,7 +51,7 @@ def create_problem(cfg: dict, rng: Generator):
     prob_type = prob['type']
     prob_params = prob.get('params', {})
 
-    prob_class = PROBLEMS[prob_type]
+    prob_class = p.PROBLEMS[prob_type]
     return prob_class(rng, prob_params)
 
 def create_metrics(cfg: dict):

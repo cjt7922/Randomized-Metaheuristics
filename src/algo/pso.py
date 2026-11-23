@@ -1,11 +1,8 @@
-from display import format_repr
 from .algorithm import PopulationAlgorithm
 import numpy as np
 from numpy.random import Generator
 
-from mh_registry import register_algorithm
 
-@register_algorithm("pso")
 class PSO(PopulationAlgorithm):
     display_name = "Particle Swarm Optimization"
 

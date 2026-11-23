@@ -1,6 +1,6 @@
 from algo.algorithm import PopulationAlgorithm
-from display import format_block, format_repr, format_value
-from metrics import Metrics
+from util.display import format_block, format_repr, format_value
+from util.metrics import Metrics
 from problem.problem import Problem
 
 class Optimizer:
