@@ -10,8 +10,5 @@ class Ackley(Problem):
         def func(x: np.ndarray):
             return -20 * np.exp(-0.2 * np.sqrt((x ** 2).mean(axis=1))) - np.exp(np.cos(2 * np.pi * x).mean(axis=1)) + np.e + 20
 
-        if "dimensions" not in options:
-            raise ValueError("Ackley requires 'dims' to be defined")
-
         true_best = {'true_best': np.zeros((1, options.get('dimensions')))}
         super().__init__(rng, options | true_best, func)

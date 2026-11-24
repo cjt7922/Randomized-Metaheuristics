@@ -5,4 +5,3 @@ from problem.ackley import Ackley
 PROBLEMS: dict[str, type[Problem]] = {
     "ackley": Ackley,
 }
-
