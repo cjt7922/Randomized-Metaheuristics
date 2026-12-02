@@ -1,20 +1,20 @@
-from algo.algorithm import PopulationAlgorithm
-from util.display import format_block, format_repr, format_value
-from util.metrics import Metrics
-from problem.problem import Problem
+import numpy as np
+
+from .algo import PopulationAlgorithm
+from .problem import Problem
+from .util.display import format_block, format_repr, format_value
+from .util.metrics import OptimizationResult
+
 
 class Optimizer:
     def __init__(self,
-                 algorithm: PopulationAlgorithm,
-                 problem: Problem,
-                 metrics: Metrics,
+                 algorithm: PopulationAlgorithm | None,
+                 problem: Problem | None,
                  options: dict):
         # Defines the algorithm used to update the swarm
         self.algorithm = algorithm
         # Defines the problem looking to be optimized
         self.problem = problem
-        # Records runtime metrics
-        self.metrics = metrics
 
         # Number of agents searching the solution space
         self.population_size = options.get('population_size', 1)
@@ -30,6 +30,8 @@ class Optimizer:
         
         # Define the interval at which runtime metrics are recorded
         self.log_interval = options.get('log_interval', 10)
+        # Records runtime metrics
+        self.result = OptimizationResult(None)
 
         # The current global best solution (g_best)
         self.global_best = None
@@ -41,9 +43,9 @@ class Optimizer:
         self.population = None
 
 
-    def optimize(self, initial_population=None):
+    def optimize(self, initial_population=None) -> OptimizationResult:
         # Either use a pre-generated population (for experimental runs) or generate a new one
-        if initial_population:
+        if initial_population is not None:
             if initial_population.shape[0] != self.population_size:
                 raise ValueError(f"Initial population must have {self.population_size} individuals")
             self.population = initial_population
@@ -91,17 +93,29 @@ class Optimizer:
             else:
                 self.current_failed_improvements = 0
 
-            # Update the generation count and record metrics at a defined interval
+            # Update the generation count and record results at a defined interval
             self.generation += 1
-            if self.generation % self.metrics.snapshot_interval == 0:
-                self.metrics.snapshot()
+            if self.generation % self.log_interval == 0:
+                self.result.snapshot()
 
         # Return the final global best solution when the loop ends
-        return self.global_best
+        self.result.global_best = self.global_best
+        self.result.fitness = self.problem.evaluate(np.atleast_2d(self.result.global_best))[0]
+        self.result.generations = self.generation
+        return self.result
 
     def should_stop(self):
         # Stop when max iterations or max failed improvements are reached
         return self.max_generations == self.generation or self.current_failed_improvements == self.max_failed_improvements
+
+
+    def reset(self):
+        self.global_best = None
+        self.personal_bests = None
+        self.generation = 1
+        self.population = None
+        self.current_failed_improvements = 0
+        self.result = OptimizationResult(None)
 
 
     # Display stuff
@@ -144,3 +158,5 @@ class Optimizer:
             str(self.problem),
         ]
         return "\n".join([rule, "\n\n".join(sections), rule])
+    
+

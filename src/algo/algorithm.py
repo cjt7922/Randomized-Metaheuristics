@@ -1,8 +1,10 @@
 from abc import ABC, abstractmethod
-from numpy.random import Generator
-import numpy as np
 
-from util.display import format_block, format_repr
+import numpy as np
+from numpy.random import Generator
+
+from ..util.display import format_block, format_repr
+
 
 class PopulationAlgorithm(ABC):
     display_name: str | None = None
@@ -59,7 +61,6 @@ class PopulationAlgorithm(ABC):
             population (np.ndarray): The initial population of the metaheuristic algorithm.
         """
         pass
-
 
     # Mostly display stuff
     @property

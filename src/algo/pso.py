@@ -3,7 +3,7 @@ import numpy as np
 from numpy.random import Generator
 
 
-class PSO(PopulationAlgorithm):
+class ParticleSwarm(PopulationAlgorithm):
     display_name = "Particle Swarm Optimization"
 
     def __init__(self, rng: Generator, params: dict):
@@ -24,7 +24,7 @@ class PSO(PopulationAlgorithm):
         self.beta = params.get("beta", 2)  # The self-interaction weight
         self.theta_min = params.get("theta_min", 0.5)  # The minimum inertia weight
         self.theta_max = params.get("theta_max", 0.9)  # The maximum inertia weight
-        self.vmax = params.get("vmax",None) # The max velocity of a particle can move in both negative and positive direction.
+        self.vmax = params.get("vmax", 5) # The max velocity of a particle can move in both negative and positive direction.
 
     def initialize(self, population):
         self.velocities = np.zeros(population.shape)

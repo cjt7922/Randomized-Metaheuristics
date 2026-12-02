@@ -1,31 +1,40 @@
 import json
 
-from util.metrics import Metrics
+from numpy.random import Generator, default_rng
 
 # Importing the packages runs their __init__, which imports each module and fills the registries
-import algo as a
-import problem as p
+from ..algo import ALGORITHMS
+from ..optimizer import Optimizer
+from ..problem import PROBLEMS
 
-from optimizer import Optimizer
-from numpy.random import default_rng, Generator
+
+def dict_from_config(filename):
+    with open(filename) as f:
+        parsed = json.loads(f.read())
+        f.close()
+        return parsed
 
 
 def init_from_config(filename):
-    """Create an `Optimizer` instance from a JSON configuration file."""
-    with open(filename) as f:
-        cfg = json.loads(f.read())
+    cfg = dict_from_config(filename)
+    is_experiment = cfg.get("experiment", False)
+    print("Experiment:", is_experiment)
 
-        # Set up the random number generator with a seed
-        seed = cfg.get('seed', 500)
-        rng = default_rng(seed)
+    if is_experiment:
+        print("Creating experiments...")
+        return cfg
+    
+    print("Creating single run...")
 
-        # Create the optimizer. Most exceptions will be raised here.
-        return Optimizer(
-            create_algo(cfg, rng),
-            create_problem(cfg, rng),
-            create_metrics(cfg),
-            cfg.get("optimization", {})
-        )
+    seed = cfg.get('seed', 500)
+    rng = default_rng(seed)
+
+    # Create the optimizer. Most exceptions will be raised here.
+    return Optimizer(
+        create_algo(cfg, rng),
+        create_problem(cfg, rng),
+        cfg.get("optimization", {})
+    )
 
 def create_algo(cfg: dict, rng: Generator):
     if 'algorithm' not in cfg:
@@ -38,7 +47,7 @@ def create_algo(cfg: dict, rng: Generator):
     algo_type = algo['type']
     algo_params = algo.get('params', {})
 
-    algo_class = a.ALGORITHMS[algo_type]
+    algo_class = ALGORITHMS[algo_type]
     return algo_class(rng, algo_params)
 
 def create_problem(cfg: dict, rng: Generator):
@@ -52,8 +61,5 @@ def create_problem(cfg: dict, rng: Generator):
     prob_type = prob['type']
     prob_params = prob.get('params', {})
 
-    prob_class = p.PROBLEMS[prob_type]
+    prob_class = PROBLEMS[prob_type]
     return prob_class(rng, prob_params)
-
-def create_metrics(cfg: dict):
-    return Metrics(5)

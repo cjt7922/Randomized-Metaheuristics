@@ -1,8 +1,9 @@
 import argparse
 import pathlib
 
-from optimizer import Optimizer
-from config.config import init_from_config
+from .config.config import init_from_config
+from .util.experiment import Experiment
+from .optimizer import Optimizer
 
 
 def main():
@@ -12,11 +13,21 @@ def main():
     parser.add_argument("--path", type=str, default="config.json", help="Path to the config file")
     args = parser.parse_args()
 
-    optimizer: Optimizer = init_from_config(args.path)
-    print(optimizer, '\n')
+    optimization: dict | Optimizer = init_from_config(args.path)
+    if isinstance(optimization, Optimizer):
+        print(optimization, '\n')
+        g_best = optimization.optimize()
+        print(str(g_best) + '\n')
 
-    g_best = optimizer.optimize()
-    print(f"Best global solution found:\n {g_best}")
+    elif isinstance(optimization, dict):
+        experiment = Experiment(optimization)
+        experiment.init_experiments()
+        results = experiment.run_experiments()
+        print(f"\nCompleted {len(results)} runs:")
+        for result in results:
+            print(str(result))
+    else:
+        raise TypeError(f"Invalid optimization config: {type(optimization)}")
 
 
 if __name__ == "__main__":
