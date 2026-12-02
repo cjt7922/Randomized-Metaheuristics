@@ -42,6 +42,9 @@ class Optimizer:
         # The current positions of each agent
         self.population = None
 
+    @property
+    def opt_key(self):
+        return f"{self.algorithm.abrv}_{self.problem.abrv}_{self.population_size}"
 
     def optimize(self, initial_population=None) -> OptimizationResult:
         # Either use a pre-generated population (for experimental runs) or generate a new one
@@ -96,12 +99,13 @@ class Optimizer:
             # Update the generation count and record results at a defined interval
             self.generation += 1
             if self.generation % self.log_interval == 0:
-                self.result.snapshot()
+                self.result.snapshot(self.population, self.global_best, self.generation)
 
         # Return the final global best solution when the loop ends
         self.result.global_best = self.global_best
         self.result.fitness = self.problem.evaluate(np.atleast_2d(self.result.global_best))[0]
         self.result.generations = self.generation
+        self.result.problem = self.problem
         return self.result
 
     def should_stop(self):

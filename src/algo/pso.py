@@ -63,3 +63,7 @@ class ParticleSwarm(PopulationAlgorithm):
             'Inertia (theta)': f"{self.theta_max:g} -> {self.theta_min:g} (linear decay)",
             'Max velocity (vmax)': "unbounded" if self.vmax is None else f"+/-{self.vmax:g}",
         }
+
+    @property
+    def abrv(self) -> str:
+        return "pso"

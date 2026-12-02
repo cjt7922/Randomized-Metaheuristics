@@ -50,12 +50,12 @@ class Problem:
 
         return np.where(f_pop[:, np.newaxis] < f_pb[:, np.newaxis], population, personal_bests)
 
-    def evaluate(self, population):
+    def evaluate(self, population, override_dims: bool = False):
         """Evaluate the fitness of a population of solutions."""
         if population.ndim != 2:
             raise ValueError(f'Population must have rows and columns')
 
-        if population.shape[1] != self.dimensions:
+        if not override_dims and population.shape[1] != self.dimensions:
             raise ValueError(f'Population must have {self.dimensions} columns, provided: {population.shape[1]}')
 
         return self.objective(population)
@@ -109,6 +109,11 @@ class Problem:
             fields['Optimum x*'] = self.true_best
             fields['f(x*)'] = self.evaluate(np.atleast_2d(self.true_best))[0]
         return fields
+
+    @property
+    def abrv(self) -> str:
+        name = self.display_name or type(self).__name__
+        return name[:3].lower()
 
     def __repr__(self) -> str:
         return format_repr(type(self).__name__, self.params)

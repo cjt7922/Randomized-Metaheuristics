@@ -72,6 +72,11 @@ class PopulationAlgorithm(ABC):
         """Labelled fields shown by `str()`. Defaults to `params`."""
         return self.params
 
+    @property
+    def abrv(self) -> str:
+        name = self.display_name or type(self).__name__
+        return name[:3].lower()
+
     def __repr__(self) -> str:
         return format_repr(type(self).__name__, self.params)
 
