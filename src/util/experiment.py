@@ -61,10 +61,11 @@ class Experiment:
         return results
 
     def _make_instances(self,
-                        name: str,
-                        factory: FactoryFunction,
-                        rng: Generator,
-                        has_params_section: bool = True) -> list:
+        name: str,
+        factory: FactoryFunction,
+        rng: Generator,
+        has_params_section: bool = True
+    ) -> list:
         if name not in self.cfg:
             raise KeyError(f'{name} section not found in config file')
         settings = self.cfg[name]
