@@ -1,14 +1,18 @@
 from abc import ABC, abstractmethod
-from numpy.random import Generator
-import numpy as np
 
-from util.display import format_block, format_repr
+import numpy as np
+from numpy.random import Generator
+
+from ..problem import Problem
+from ..util.display import format_block, format_repr
+
 
 class PopulationAlgorithm(ABC):
     display_name: str | None = None
 
-    def __init__(self, rng: Generator, params: dict):
+    def __init__(self, rng: Generator, params: dict, problem: Problem | None = None):
         self.rng = rng
+        self.problem = problem
         self.setup_params(params)
 
     def setup_params(self, params: dict):
@@ -30,7 +34,6 @@ class PopulationAlgorithm(ABC):
             global_best: np.ndarray,
             personal_bests: np.ndarray,
             population: np.ndarray,
-            evaluated_population: np.ndarray,
             current_generation: int = None,
             max_generation: int = None
     ):
@@ -60,7 +63,6 @@ class PopulationAlgorithm(ABC):
         """
         pass
 
-
     # Mostly display stuff
     @property
     def params(self) -> dict:
@@ -70,6 +72,11 @@ class PopulationAlgorithm(ABC):
     def describe(self) -> dict:
         """Labelled fields shown by `str()`. Defaults to `params`."""
         return self.params
+
+    @property
+    def abrv(self) -> str:
+        name = self.display_name or type(self).__name__
+        return name[:3].lower()
 
     def __repr__(self) -> str:
         return format_repr(type(self).__name__, self.params)
