@@ -1,0 +1,35 @@
+{
+  "seed": 42,
+  "experiment": true,
+  "num_runs": 10,
+  "algorithm": {
+    "type": "harmony",
+    "params": {
+      "test": [
+        {"hmcr": 0.9},
+        {"hmcr": 0.8},
+        {"hmcr": 0.7},
+        {"par_min": 0.3, "par_max": 0.9},
+        {"par_min": 0.1, "par_max": 0.9},
+        {"par_min": 0.5, "par_max": 0.9}
+      ]
+    }
+  },
+  "problem": {
+    "type": "ackley",
+    "params": {
+      "dimensions": 6,
+      "lower_bound": -32.768,
+      "upper_bound": 32.768,
+      "type": "min"
+    }
+  },
+  "optimization": {
+    "population_size": 20,
+    "max_generations": 2000,
+    "improvement_threshold": 1e-05,
+    "max_failed_improvements": 100,
+    "log_interval": 1,
+    "max_animation_generation": 100
+  }
+}

@@ -1,11 +1,15 @@
 # Define the algorithm modules here so the registry can be filled during runtime
-from algo.algorithm import PopulationAlgorithm
-from algo.pso import PSO
-from algo.bees import Bees
-from algo.differential import DE
+from .algorithm import PopulationAlgorithm
+from .pso import ParticleSwarm
+from .bees import Bees
+from .differential import DE
+from .harmony import HarmonySearch
 
 ALGORITHMS: dict[str, type[PopulationAlgorithm]] = {
-    "pso": PSO,
+    "pso": ParticleSwarm,
     "bees": Bees,
     "diff": DE
+    "harmony": HarmonySearch
 }
+
+__all__ = ["ALGORITHMS", "ParticleSwarm", "PopulationAlgorithm"]

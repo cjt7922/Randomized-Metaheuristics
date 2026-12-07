@@ -3,10 +3,10 @@ import numpy as np
 from numpy.random import Generator
 
 
-class PSO(PopulationAlgorithm):
+class ParticleSwarm(PopulationAlgorithm):
     display_name = "Particle Swarm Optimization"
 
-    def __init__(self, rng: Generator, params: dict):
+    def __init__(self, rng: Generator, params: dict, problem = None):
         """
         Updates a swarm using Particle Swarm Optimization (PSO). Parameters are initialized using a dictionary,
         `params`, with the following keys:
@@ -16,7 +16,7 @@ class PSO(PopulationAlgorithm):
             - `theta_max`: The maximum inertia weight
             - `vmax`: The max velocity of a particle can move in both negative and positive direction.
         """
-        super().__init__(rng, params)
+        super().__init__(rng, params, problem)
         self.velocities = None
 
     def setup_params(self, params: dict):
@@ -24,12 +24,12 @@ class PSO(PopulationAlgorithm):
         self.beta = params.get("beta", 2)  # The self-interaction weight
         self.theta_min = params.get("theta_min", 0.5)  # The minimum inertia weight
         self.theta_max = params.get("theta_max", 0.9)  # The maximum inertia weight
-        self.vmax = params.get("vmax",None) # The max velocity of a particle can move in both negative and positive direction.
+        self.vmax = params.get("vmax", 5) # The max velocity of a particle can move in both negative and positive direction.
 
     def initialize(self, population):
         self.velocities = np.zeros(population.shape)
 
-    def update(self, global_best, personal_bests, population, evaluated_population, current_generation=None, max_generation=None):
+    def update(self, global_best, personal_bests, population, current_generation=None, max_generation=None):
         if current_generation is None or max_generation is None:
             inertia = self.theta_min
         else:
@@ -63,3 +63,7 @@ class PSO(PopulationAlgorithm):
             'Inertia (theta)': f"{self.theta_max:g} -> {self.theta_min:g} (linear decay)",
             'Max velocity (vmax)': "unbounded" if self.vmax is None else f"+/-{self.vmax:g}",
         }
+
+    @property
+    def abrv(self) -> str:
+        return "pso"

@@ -14,7 +14,7 @@ in the linked academic paper, as well as an overview of how bees interact in the
 class Bees(PopulationAlgorithm):
     display_name = "The Bees Algorithm Optimization"
 
-    def __init__(self, rng: Generator, params: dict):
+    def __init__(self, rng: Generator, params: dict, problem = None):
         """
         Updates a swarm using the Bees Algorithm. Parameters are initialized using a dictionary,
         `params`, with the following keys:
@@ -33,7 +33,7 @@ class Bees(PopulationAlgorithm):
         self.scout_start = None
         self.generation = 0
 
-        super().__init__(rng, params)
+        super().__init__(rng, params, problem)
 
     def setup_params(self, params: dict):
         self.scout_bees = params.get("scout_bees", 350)
@@ -80,9 +80,13 @@ class Bees(PopulationAlgorithm):
         self.scout_start = None
         self.generation = 0
 
-    def update(self, global_best, personal_bests, population, evaluated_population, current_generation=None, max_generation=None):
+    def update(self, global_best, personal_bests, population, current_generation=None, max_generation=None):
+        if self.problem is None:
+            raise ValueError("Problem must be set before calling update.")
+
         population_size, dimensions = population.shape
 
+        evaluated_population = self.problem.bound_population(self.problem.evaluate(population))
         fitness = np.asarray(evaluated_population).reshape(-1)
 
         if fitness.shape[0] != population_size:
