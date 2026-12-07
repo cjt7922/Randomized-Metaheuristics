@@ -18,15 +18,15 @@ class Rosenbrock(Problem):
 
             # Return the 2D result of the Rosenbrock function
             return np.sum(
-                np.pow(xi0 - 1, 2) + 100 * np.square(xi1 - np.square(xi0)), axis=1
+                np.power(xi0 - 1, 2) + 100 * np.square(xi1 - np.square(xi0)), axis=1
             )
 
         super().__init__(rng, params, func)
 
     @property
     def true_best(self):
-        # Rosenbrock's global minimum is always at origin
-        return np.zeros((1, self.dimensions))
+        # Rosenbrock's global minimum is always at (1, 1, ..., 1)
+        return np.ones((1, self.dimensions))
 
     @true_best.setter
     def true_best(self, _value):
