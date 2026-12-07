@@ -2,7 +2,7 @@ from abc import abstractmethod
 from numpy.random import Generator
 import numpy as np
 
-from util.display import format_block, format_repr
+from ..util.display import format_block, format_repr
 from .algorithm import PopulationAlgorithm
 
 '''

@@ -1,0 +1,35 @@
+{
+    "seed": 42,
+    "algorithm": {
+        "type": "bat",
+        "params": {
+            "n_bats": 30,
+            "min_freq": 0,
+            "max_freq": 1,
+            "min_amp": 0,
+            "max_amp": 1,
+            "max_init_pulse": 0.1,
+            "step_factor": 0.05,
+            "amp_factor": 0.95,
+            "pulse_factor": 0.95,
+            "problem_type": "min"
+        }
+    },
+    "problem": {
+        "type": "eggcrate",
+        "params": {
+            "dimensions": 2,
+            "lower_bound": -2,
+            "upper_bound": 2,
+            "type": "min"
+        }
+    },
+    "optimization": {
+        "population_size": 30,
+        "max_generations": 20000,
+        "improvement_threshold": 1e-05,
+        "max_failed_improvements": 500,
+        "log_interval": 1,
+        "max_animation_generation": 50
+    }
+}
