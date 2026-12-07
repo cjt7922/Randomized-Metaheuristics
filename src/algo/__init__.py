@@ -2,10 +2,12 @@
 from .algorithm import PopulationAlgorithm
 from .pso import ParticleSwarm
 from .bees import Bees
+from .harmony import HarmonySearch
 
 ALGORITHMS: dict[str, type[PopulationAlgorithm]] = {
     "pso": ParticleSwarm,
     "bees": Bees,
+    "harmony": HarmonySearch
 }
 
-__all__ = ["ParticleSwarm", "PopulationAlgorithm"]
+__all__ = ["ALGORITHMS", "ParticleSwarm", "PopulationAlgorithm"]

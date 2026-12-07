@@ -30,8 +30,10 @@ class Optimizer:
         
         # Define the interval at which runtime metrics are recorded
         self.log_interval = options.get('log_interval', 10)
+        # Number of generations to play before stopping animation
+        self.max_animation_generation = options.get('max_animation_generation', 200)
         # Records runtime metrics
-        self.result = OptimizationResult(None)
+        self.result = OptimizationResult(None, self.log_interval, self.max_animation_generation)
 
         # The current global best solution (g_best)
         self.global_best = None
@@ -56,7 +58,7 @@ class Optimizer:
             self.population = self.problem.generate_initial_population(self.population_size)
 
         # Personal bests are initialized to the initial population at start
-        self.personal_bests = self.population
+        self.personal_bests = self.population.copy()
 
         # Initialize any variables used by the algorithm
         self.algorithm.initialize(self.population)
@@ -74,7 +76,6 @@ class Optimizer:
                     self.global_best,
                     self.personal_bests,
                     self.population,
-                    population_evaluations,
                     self.generation,
                     self.max_generations
                 )

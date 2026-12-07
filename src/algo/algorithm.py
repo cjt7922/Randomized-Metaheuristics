@@ -3,14 +3,16 @@ from abc import ABC, abstractmethod
 import numpy as np
 from numpy.random import Generator
 
+from ..problem import Problem
 from ..util.display import format_block, format_repr
 
 
 class PopulationAlgorithm(ABC):
     display_name: str | None = None
 
-    def __init__(self, rng: Generator, params: dict):
+    def __init__(self, rng: Generator, params: dict, problem: Problem | None = None):
         self.rng = rng
+        self.problem = problem
         self.setup_params(params)
 
     def setup_params(self, params: dict):
@@ -32,7 +34,6 @@ class PopulationAlgorithm(ABC):
             global_best: np.ndarray,
             personal_bests: np.ndarray,
             population: np.ndarray,
-            evaluated_population: np.ndarray,
             current_generation: int = None,
             max_generation: int = None
     ):

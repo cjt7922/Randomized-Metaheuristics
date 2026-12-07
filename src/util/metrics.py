@@ -6,12 +6,19 @@ from ..problem import Problem
 from .display import format_block
 
 class OptimizationResult:
-    def __init__(self, global_best, fitness=None):
+    def __init__(self, global_best,
+                 log_interval: int = 10,
+                 max_animation_generation: int = 100,
+                 fitness=None):
         self.global_best = global_best
         # Objective value of the global best solution
         self.fitness = fitness
         # Number of generations the run took
         self.generations = None
+        # Number of generations between logging
+        self.log_interval = log_interval
+        # Number of generations to play before stopping animation
+        self.max_animation_generation = max_animation_generation
         # Snapshots taken during the run of the population
         self.snapshots: list[tuple[np.ndarray, float, int]] = []
         # The problem that was optimized
@@ -28,7 +35,7 @@ class OptimizationResult:
         heatmap: bool = True,
         step_size: int = 1,
         levels: int = 200,
-        interval_ms: float = 100,
+        interval_ms: float = 200,
         repeat: bool = True,
         save_path: str | None = None
     ):
@@ -54,17 +61,17 @@ class OptimizationResult:
 
         # Static heatmap of the objective landscape drawn underneath the particles
         if heatmap:
-            x1 = np.linspace(lb, ub, (ub - lb) // step_size + 1)
-            x2 = np.linspace(lb, ub, (ub - lb) // step_size + 1)
+            n_points = int((ub - lb) / step_size) + 1
+            x1 = np.linspace(lb, ub, n_points)
+            x2 = np.linspace(lb, ub, n_points)
             x, y = np.meshgrid(x1, x2)
-            fx = np.zeros_like(x)
 
-            for i in range(fx.shape[0]):
-                for j in range(fx.shape[1]):
-                    point = np.array([[x1[i], x2[j]]])  # 1x2 row vector
-                    fx[i, j] = self.problem.evaluate(point)[0]
+            # Evaluate the whole grid at once; row k of `grid` is the point (x.flat[k], y.flat[k]),
+            # so reshaping keeps fx aligned with the meshgrid (fx[i, j] = f(x[i, j], y[i, j]))
+            grid = np.column_stack([x.ravel(), y.ravel()])
+            fx = self.problem.evaluate(grid).reshape(x.shape)
 
-            plt.contourf(x, y, fx, levels, cmap='viridis', levels=levels)
+            ax.contourf(x, y, fx, levels=levels, cmap='viridis')
 
         population, best, _ = self.snapshots[0]
         particles = ax.scatter(
@@ -80,10 +87,16 @@ class OptimizationResult:
             particles.set_offsets(population[:, :2])
             return particles, new_title
 
+        if self.generations < self.max_animation_generation:
+            frames = len(self.snapshots)
+        else:
+            frames = self.max_animation_generation // self.log_interval
+
+
         animated = FuncAnimation(
             fig,
             update,
-            frames=len(self.snapshots),
+            frames=frames,
             interval=interval_ms,
             repeat=repeat
         )
@@ -122,29 +135,31 @@ class RunResult:
         self.config = config
         self.id = id
 
-    def _get_mean(self) -> float | None:
+    def _calc_mean(self, metric: str) -> float | None:
         if not self.results:
             return None
-        total = 0
+        total = 0.0
         for result in self.results:
-            total += result.fitness
+            total += getattr(result, metric)
         return total / len(self.results)
 
-    def _get_std(self) -> float | None:
+    def _calc_std(self, metric: str) -> float | None:
         if not self.results:
             return None
-        mean = self._get_mean()
+        mean = self._calc_mean(metric)
         if mean is None:
             return None
-        total = 0
+        total = 0.0
         for result in self.results:
-            total += (result.fitness - mean) ** 2
+            total += (getattr(result, metric) - mean) ** 2
         return (total / len(self.results)) ** 0.5
 
     def get_stats(self):
         return {
-            "mean": self._get_mean(),
-            "std": self._get_std(),
+            "mean_f": self._calc_mean("fitness"),
+            "std_f": self._calc_std("fitness"),
+            "mean_g": self._calc_mean("generations"),
+            "std_g": self._calc_std("generations"),
         }
 
     def __repr__(self) -> str:

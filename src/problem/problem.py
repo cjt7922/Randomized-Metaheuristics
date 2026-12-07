@@ -29,7 +29,20 @@ class Problem:
         self.type = params.get('type', 'min')
 
         # If a true global optimum is known, it can be provided here
-        self.true_best = params.get('true_best', None)
+        tb = params.get('true_best', None)
+        if tb is not None and isinstance(tb, (list, tuple)):
+            self.true_best = np.array(tb)
+        else:
+            self.true_best = None
+
+
+    def setup_params(self, params: dict):
+        """Setup any additional parameters for the problem."""
+        for k, v in params.items():
+            try:
+                setattr(self, k, v)
+            except AttributeError:
+                pass
 
     def generate_initial_population(self, size):
         """Generate a random population of size `size` within the problem bounds."""
@@ -38,7 +51,7 @@ class Problem:
     def get_global_best(self, population, evaluations):
         """Return the best individual in the population based on the provided fitness evaluations."""
         best_idx = np.argmin(evaluations) if self.type == 'min' else np.argmax(evaluations)
-        return population[best_idx]
+        return population[best_idx].copy()
 
     def get_personal_bests(self, population, personal_bests):
         """Return the personal best solutions for each individual in the population."""
@@ -46,7 +59,7 @@ class Problem:
         f_pb = self.evaluate(personal_bests)
 
         if self.type == 'max':
-            f_pop, f_pb = -f_pb, -f_pop
+            f_pop, f_pb = -f_pop, -f_pb
 
         return np.where(f_pop[:, np.newaxis] < f_pb[:, np.newaxis], population, personal_bests)
 
