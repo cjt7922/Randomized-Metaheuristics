@@ -26,6 +26,6 @@
     "improvement_threshold": 1e-05,
     "max_failed_improvements": 500,
     "log_interval": 1,
-    "max_animation_generation": 40
+    "max_animation_generation": 35
   }
 }

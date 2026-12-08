@@ -16,7 +16,7 @@ A more in-depth description can be found in the linked academic paper, as well a
 class DE(PopulationAlgorithm):
     display_name: str | None = "Differential Evolution"
 
-    def __init__(self, rng: Generator, params: dict):
+    def __init__(self, rng: Generator, params: dict, problem = None):
         """
         Initializes the Differential Evolution algorithm with the given random number generator and parameters.
         Parameters are initialized using a dictionary, `params`, with the following keys:
@@ -26,8 +26,7 @@ class DE(PopulationAlgorithm):
             - `upper_bound`: Upper bound as defined by the problem.
             - `problem_type`: Problem type as defined by the problem.
         """
-        self.rng = rng
-        self.setup_params(params)
+        super().__init__(rng, params, problem)
 
     def setup_params(self, params: dict):
         self.mutation_factor = params.get("mutation_factor", 0.8)
@@ -56,7 +55,6 @@ class DE(PopulationAlgorithm):
             global_best: np.ndarray,
             personal_bests: np.ndarray,
             population: np.ndarray,
-            evaluated_population: np.ndarray,
             current_generation: int = None,
             max_generation: int = None
     ):
@@ -74,6 +72,7 @@ class DE(PopulationAlgorithm):
         Returns:
             (np.ndarray): The updated population.
         """
+        evaluated_population = self.problem.evaluate(population)
         # print(f"Population:\n{population}\n")
         for ind in range(population.shape[0]):
             # Mutation
@@ -85,7 +84,7 @@ class DE(PopulationAlgorithm):
             cross_points = self.rng.random(population.shape[1]) < self.crossover_probability
             # Ensure at least one dimension is taken from the mutant vector, j = j_rand in original paper
             if not np.any(cross_points):
-                cross_points[self.rng.randint(0, population.shape[1])] = True
+                cross_points[self.rng.integers(0, population.shape[1])] = True
 
             trial_vector = np.where(cross_points, mutant_vector, population[ind])
 
@@ -100,7 +99,7 @@ class DE(PopulationAlgorithm):
             else:
                 raise ValueError("Invalid problem type. Must be 'min' or 'max'.")
 
-            return population
+        return population
 
     # Mostly display stuff
     @property

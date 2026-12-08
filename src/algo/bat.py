@@ -62,8 +62,8 @@ class Bat(PopulationAlgorithm):
             global_best: np.ndarray,
             personal_bests: np.ndarray,
             population: np.ndarray,
-            current_generation: int,
-            max_generation: int,
+            current_generation: int = None,
+            max_generation: int = None,
     ):
         if self.problem is None:
             raise ValueError("Problem must be set before calling update.")
