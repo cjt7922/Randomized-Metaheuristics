@@ -73,6 +73,7 @@ class DE(PopulationAlgorithm):
             (np.ndarray): The updated population.
         """
         evaluated_population = self.problem.evaluate(population)
+        trials = np.empty_like(population)
         # print(f"Population:\n{population}\n")
         for ind in range(population.shape[0]):
             # Mutation
@@ -86,19 +87,18 @@ class DE(PopulationAlgorithm):
             if not np.any(cross_points):
                 cross_points[self.rng.integers(0, population.shape[1])] = True
 
-            trial_vector = np.where(cross_points, mutant_vector, population[ind])
+            trials[ind] = np.where(cross_points, mutant_vector, population[ind])
 
-            # Selection
-            trial_fitness = evaluated_population[ind]  # Assuming evaluated_population is the fitness of the current population
-            if self.problem_type == "min":
-                if trial_fitness < evaluated_population[ind]:
-                    population[ind] = trial_vector
-            elif self.problem_type == "max":  # For maximization problems
-                if trial_fitness > evaluated_population[ind]:
-                    population[ind] = trial_vector
-            else:
-                raise ValueError("Invalid problem type. Must be 'min' or 'max'.")
+        # Selection
+        trial_fitness = self.problem.evaluate(trials) 
+        if self.problem_type == "min":
+            improved = trial_fitness <= evaluated_population
+        elif self.problem_type == "max":
+            improved = trial_fitness >= evaluated_population
+        else:
+            raise ValueError("Invalid problem type. Must be 'min' or 'max'.")
 
+        population[improved] = trials[improved]
         return population
 
     # Mostly display stuff
