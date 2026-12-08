@@ -5,6 +5,13 @@ import numpy as np
 from . import PopulationAlgorithm
 from ..problem import Problem
 
+'''
+https://www.sciencedirect.com/science/article/pii/S1568494616306718
+
+Implementation of the Improved Harmony Search algorithm. The algorithm is a population-based evolutionary 
+algorithm that relies on a combination of creating new harmonics and adjusting previous harmonics.
+A more in-depth description can be found in the linked academic paper, as well as common usage examples.
+'''
 
 class HarmonySearch(PopulationAlgorithm):
     display_name = "Harmony Search"
