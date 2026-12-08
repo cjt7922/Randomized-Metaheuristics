@@ -1,0 +1,34 @@
+{
+    "seed": 42,
+    "algorithm": {
+        "type": "bees",
+        "params": {
+            "scout_bees": 350,
+            "sites_selected": 20,
+            "best_sites": 5,
+            "best_bees": 40,
+            "other_bees": 30,
+            "init_patch_size": 1.0,
+            "lower_bound": -6.28319,
+            "upper_bound": 6.28319,
+            "type": "min"
+        }
+    },
+    "problem": {
+        "type": "eggcrate",
+        "params": {
+            "dimensions": 2,
+            "lower_bound": -2,
+            "upper_bound": 2,
+            "type": "min"
+        }
+    },
+    "optimization": {
+        "population_size": 1000,
+        "max_generations": 20000,
+        "improvement_threshold": 1e-05,
+        "max_failed_improvements": 500,
+        "log_interval": 1,
+        "max_animation_generation": 50
+    }
+}

@@ -1,0 +1,29 @@
+{
+  "seed": 42,
+  "algorithm": {
+    "type": "diff",
+    "params": {
+      "mutation_factor": 0.8,
+      "crossover_probability": 0.7,
+      "lower_bound": -6.28319,
+      "upper_bound": 6.28319,
+      "type": "min"
+    }
+  },
+  "problem": {
+    "type": "eggcrate",
+    "params": {
+      "dimensions": 2,
+      "lower_bound": -2,
+      "upper_bound": 2,
+      "type": "min"
+    }
+    },
+  "optimization": {
+    "population_size": 10,
+    "max_generations": 5000,
+    "improvement_threshold": 0.0001,
+    "max_failed_improvements": 100,
+    "log_interval": 10
+  }
+}
